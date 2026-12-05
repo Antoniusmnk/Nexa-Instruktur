@@ -7,3 +7,8 @@ export 'pin_page.dart';
 export 'riwayat_page.dart';
 export 'status_pages.dart';
 export 'tarik_dana_page.dart';
+export 'metode_transfer_page.dart';
+export 'hubungkan_sheet.dart';
+export 'terhubung_page.dart';
+export 'transfer_methods.dart';
+export 'transfer_widgets.dart';

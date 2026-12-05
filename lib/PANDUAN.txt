@@ -1,0 +1,15 @@
+CARA PASANG (Windows / PowerShell)
+Salin isi folder lib_baru\finance ke:
+  D:\marketplace_pembelajaran_kelas_online\lib\finance\
+
+File BARU (5):
+  transfer_methods.dart      daftar e-wallet & bank + status terhubung
+  transfer_widgets.dart      logo, tombol maroon
+  metode_transfer_page.dart  halaman Metode Transfer (tab Semua/E-Wallet/Bank)
+  hubungkan_sheet.dart       sheet Hubungkan (e-wallet & bank)
+  terhubung_page.dart        "OVO Terhubung" / "Rekening Tersimpan"
+File DIGANTI (2):
+  tarik_dana_page.dart       ada teks "Lihat Semua" + metode terpilih dinamis
+  finance.dart               tambahan export
+
+Lalu jalankan:  flutter pub get   dan   flutter run
