@@ -209,19 +209,19 @@ class AppSession extends ChangeNotifier {
           instructor: 'Ignatius Ryan',
           price: 60000,
           rating: 5,
-          students: 75,
+          students: 5,
           thumbnail: 'assets/images/sampul_persegi_excel.png',
           videoPath: 'assets/videos/excel_episode1.mp4',
         ),
       ],
       sales: const [
         Sale(
-          buyer: 'Bella Ambarita',
+          buyer: 'Nurmala',
           courseTitle: 'Belajar Excel Dari Nol Episode 1',
           timeAgo: '3 Bulan Lalu',
         ),
         Sale(
-          buyer: 'Cinta aulia',
+          buyer: 'Nurlela',
           courseTitle: 'Belajar Excel Dari Nol Episode 1',
           timeAgo: '2 Minggu Lalu',
         ),
