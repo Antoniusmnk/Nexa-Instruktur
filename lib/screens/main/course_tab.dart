@@ -4,6 +4,7 @@ import '../../state/app_session.dart';
 import '../additional_frames.dart';
 import 'main_widgets.dart';
 
+
 class CourseTab extends StatelessWidget {
   const CourseTab({super.key});
 

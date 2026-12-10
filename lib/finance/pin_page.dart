@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'finance_service.dart';
 import 'finance_widgets.dart';
 import 'status_pages.dart';
 
@@ -21,10 +22,14 @@ class PinPage extends StatefulWidget {
 class _PinPageState extends State<PinPage> {
   String _pin = '';
   bool _submitting = false;
+  bool _wrong = false; // PIN terakhir yang dimasukkan salah
 
   void _onKeyTap(String val) {
     if (_submitting || _pin.length >= 6) return;
-    setState(() => _pin += val);
+    setState(() {
+      _wrong = false;
+      _pin += val;
+    });
     if (_pin.length == 6) {
       _submitting = true;
       // beri jeda singkat agar digit ke-6 sempat tampil
@@ -36,11 +41,23 @@ class _PinPageState extends State<PinPage> {
 
   void _onBackspace() {
     if (!_submitting && _pin.isNotEmpty) {
-      setState(() => _pin = _pin.substring(0, _pin.length - 1));
+      setState(() {
+        _wrong = false;
+        _pin = _pin.substring(0, _pin.length - 1);
+      });
     }
   }
 
   void _submit() {
+    // PIN salah -> tetap di halaman ini, kosongkan kotak, tampilkan pesan.
+    if (!FinanceService.instance.isPinValid(_pin)) {
+      setState(() {
+        _wrong = true;
+        _pin = '';
+        _submitting = false;
+      });
+      return;
+    }
     FocusScope.of(context).unfocus();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
@@ -113,7 +130,9 @@ class _PinPageState extends State<PinPage> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: NexaColors.maroon, width: 1),
+                    border: Border.all(
+                        color: _wrong ? Colors.red : NexaColors.maroon,
+                        width: 1),
                   ),
                   alignment: Alignment.center,
                   child: filled
@@ -122,6 +141,12 @@ class _PinPageState extends State<PinPage> {
                 );
               }),
             ),
+            if (_wrong) ...[
+              const SizedBox(height: 16),
+              Text('PIN tidak valid',
+                  style: nexaText(13,
+                      weight: FontWeight.w600, color: Colors.red)),
+            ],
                     ],
                   ),
                 ),

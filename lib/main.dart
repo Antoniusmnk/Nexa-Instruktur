@@ -11,6 +11,8 @@ import 'routes/app_routes.dart';
 import 'screens/main/main_shell.dart';
 import 'screens/auth/account_confirmed_screen.dart';
 import 'screens/profile/create_profile_screen.dart';
+import 'screens/profile/pilih_bidang_screen.dart';
+import 'screens/profile/pilih_kategori_screen.dart';
 import 'screens/profile/profile_confirmed_screen.dart';
 import 'screens/splash_screen.dart';
 import 'finance/pendapatan_page.dart';
@@ -19,7 +21,7 @@ import 'services/test_data_reset.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Inisialisasi Firebase sesuai platform yang berjalan
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -27,12 +29,12 @@ Future<void> main() async {
 
   // Bersihkan sisa data uji coba dari sesi sebelumnya (kursus, rating, video).
   await TestDataReset.clearPersisted();
-  
+
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  
+
   runApp(const MyApp());
 }
 
@@ -68,6 +70,9 @@ class MyApp extends StatelessWidget {
       routes: {
         AppRoutes.accountConfirmed: (_) => const AccountConfirmedScreen(),
         AppRoutes.createProfile: (_) => const CreateProfileScreen(),
+        AppRoutes.pilihBidang: (_) => const PilihBidangScreen(onboarding: true),
+        AppRoutes.pilihKategori: (_) =>
+            const PilihKategoriScreen(onboarding: true),
         AppRoutes.profileConfirmed: (_) => const ProfileConfirmedScreen(),
         AppRoutes.home: (_) => const MainShell(),
         // Rute untuk berpindah ke halaman keuangan

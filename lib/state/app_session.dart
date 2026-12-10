@@ -144,8 +144,8 @@ class AppSession extends ChangeNotifier {
       ),
     ];
     sales = const [
-      SaleItem('Nurmala', 'Belajar Excel Dari Nol Episode 1', '3 Bulan Lalu'),
-      SaleItem('Nurlela', 'Belajar Microsoft Word Dari Nol', '2 Minggu Lalu'),
+      SaleItem('Bella Ambarita', 'Belajar Excel Dari Nol Episode 1', '3 Bulan Lalu'),
+      SaleItem('Cinta aulia', 'Belajar Microsoft Word Dari Nol', '2 Minggu Lalu'),
     ];
     incomes = const [
       IncomeItem('Penjualan: Excel', 'Nurmala', '1 Okt', 60000),
@@ -153,7 +153,7 @@ class AppSession extends ChangeNotifier {
       IncomeItem('Penjualan: Excel', 'Syfa', '10 Okt', 60000),
     ];
     balance = 620000;
-    students = 5;
+    students = 75;
     chartValues = [2.5, 2.8, 2.6, 3.1, 2.5, 3.0];
     wifiOnly = false;
     notifications = false;

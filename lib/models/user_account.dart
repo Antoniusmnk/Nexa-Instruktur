@@ -86,6 +86,8 @@ class UserAccount {
   String about;
   String education;
   String experience;
+  String field;
+  String category;
 
   // --- Data aplikasi ---
   final List<Course> courses;
@@ -106,6 +108,8 @@ class UserAccount {
     this.about = '',
     this.education = '',
     this.experience = '',
+    this.field = '',
+    this.category = '',
     List<Course>? courses,
     List<Sale>? sales,
     List<IncomeTransaction>? transactions,

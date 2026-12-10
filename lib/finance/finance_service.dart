@@ -109,6 +109,13 @@ class FinanceService extends ChangeNotifier {
   List<IncomeItem> get incomes => List.unmodifiable(_data.incomes);
   List<WithdrawalItem> get withdrawals => List.unmodifiable(_data.withdrawals);
 
+  /// PIN keamanan penarikan untuk AKUN CONTOH (Ignatius) saja, untuk testing.
+  /// Akun baru belum punya PIN, jadi PIN apa pun ditolak.
+  static const String correctPin = '555555';
+
+  bool isPinValid(String pin) =>
+      _accountKey == AppSession.demoEmail && pin == correctPin;
+
   bool processWithdrawal({
     required int amount,
     required String method,
@@ -116,6 +123,10 @@ class FinanceService extends ChangeNotifier {
     required String pin,
   }) {
     final d = _data;
+    if (!isPinValid(pin)) {
+      debugPrint('[TARIK] ditolak: PIN salah');
+      return false;
+    }
     if (amount <= 0 || amount + adminFee > balance) {
       debugPrint('[TARIK] ditolak: nominal=$amount saldo=$balance');
       return false;

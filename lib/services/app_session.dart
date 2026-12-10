@@ -85,13 +85,33 @@ class AppSession extends ChangeNotifier {
     required String about,
     required String education,
     required String experience,
+    String? field,
+    String? category,
   }) {
     final a = _current;
     if (a == null) return;
+    if (field != null) a.field = field;
+    if (category != null) a.category = category;
     a.name = name.trim();
     a.about = about.trim();
     a.education = education.trim();
     a.experience = experience.trim();
+    notifyListeners();
+  }
+
+  /// Simpan pilihan "Pilih Bidang" (SMK / SMA / SMP) ke akun aktif.
+  void saveField(String value) {
+    final a = _current;
+    if (a == null) return;
+    a.field = value;
+    notifyListeners();
+  }
+
+  /// Simpan pilihan "Pilih Kategori" (mis. Microsoft Excel) ke akun aktif.
+  void saveCategory(String value) {
+    final a = _current;
+    if (a == null) return;
+    a.category = value;
     notifyListeners();
   }
 
@@ -146,6 +166,7 @@ class AppSession extends ChangeNotifier {
   /// tidak terbawa.
   void resetTestData() {
     _ratings.clear();
+    _taughtKeys.clear();
     for (final a in _accounts.values) {
       // akun contoh -> data awal desain; akun lain -> kosong
       final s = _key(a.email) == _key(demoEmail)
@@ -173,6 +194,18 @@ class AppSession extends ChangeNotifier {
   final Map<String, double> _ratings = {};
 
   double ratingFor(Course c) => _ratings[c.key] ?? c.rating;
+
+  // Kursus yang SUDAH DITANDAI "Sudah Diajarkan" secara manual lewat tombol
+  // di halaman History (kunci = Course.key).
+  final Set<String> _taughtKeys = {};
+
+  bool isMarkedTaught(Course c) => _taughtKeys.contains(c.key);
+
+  /// Tandai kursus sebagai sudah diajarkan. Halaman History langsung
+  /// memindahkan kartunya dan angka di header ikut berubah.
+  void markCourseTaught(Course c) {
+    if (_taughtKeys.add(c.key)) notifyListeners();
+  }
 
   void setRating(String courseKey, double average) {
     if (_ratings[courseKey] == average) return;
@@ -202,6 +235,8 @@ class AppSession extends ChangeNotifier {
       education: 'S1 Pendidikan Matematika Universitas Indonesia\n'
           'S2 Bisnis Digital Universitas Negeri Jakarta',
       experience: '3 Tahun di Tanjung Corporate',
+      field: 'SMA',
+      category: 'Microsoft Excel',
       courses: const [
         Course(
           id: 'seed-excel-1',
@@ -209,19 +244,19 @@ class AppSession extends ChangeNotifier {
           instructor: 'Ignatius Ryan',
           price: 60000,
           rating: 5,
-          students: 5,
+          students: 75,
           thumbnail: 'assets/images/sampul_persegi_excel.png',
           videoPath: 'assets/videos/excel_episode1.mp4',
         ),
       ],
       sales: const [
         Sale(
-          buyer: 'Nurmala',
+          buyer: 'Bella Ambarita',
           courseTitle: 'Belajar Excel Dari Nol Episode 1',
           timeAgo: '3 Bulan Lalu',
         ),
         Sale(
-          buyer: 'Nurlela',
+          buyer: 'Cinta aulia',
           courseTitle: 'Belajar Excel Dari Nol Episode 1',
           timeAgo: '2 Minggu Lalu',
         ),

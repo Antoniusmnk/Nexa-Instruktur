@@ -7,6 +7,7 @@ import '../../widgets/curved_header.dart';
 import '../../widgets/empty_hint.dart';
 import '../profile/course_detail_page.dart';
 import '../profile/create_course_page.dart';
+import '../history_kursus_page.dart';
 
 /// Tab Kursus ("Kursus Saya").
 class CoursesTab extends StatelessWidget {
@@ -28,23 +29,31 @@ class CoursesTab extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CurvedHeader(
-                      child: Column(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Kursus  Saya',
-                              style: TextStyle(
-                                  fontFamily: 'Poppins',
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white)),
-                          Text(
-                            '${user.totalCourses} Kursus  -  '
-                            '${user.totalStudents} peserta',
-                            style: const TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 11,
-                                color: Colors.white),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('Kursus  Saya',
+                                  style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white)),
+                              Text(
+                                '${user.totalCourses} Kursus  -  '
+                                '${user.totalStudents} peserta',
+                                style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 11,
+                                    color: Colors.white),
+                              ),
+                            ],
                           ),
+                          // Ikon jam: ketuk -> halaman History
+                          const TombolHistory(),
                         ],
                       ),
                     ),

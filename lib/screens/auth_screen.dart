@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import '../constants/colors.dart';
 import '../routes/app_routes.dart';
 import '../services/app_session.dart';
@@ -28,8 +29,14 @@ class _AuthScreenState extends State<AuthScreen>
 
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _nikController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
+  // Foto KTP yang dipilih dari galeri
+  Uint8List? _ktpBytes;
+  String? _ktpName;
 
   // Entrance Animations
   late AnimationController _entranceController;
@@ -42,6 +49,10 @@ class _AuthScreenState extends State<AuthScreen>
   void initState() {
     super.initState();
     _isSignUp = widget.initialIsSignUp;
+
+    // Kolom No HP dan NIK hanya boleh angka, dibatasi panjangnya
+    _phoneController.addListener(() => _limitDigits(_phoneController, 13));
+    _nikController.addListener(() => _limitDigits(_nikController, 16));
 
     // Staggered Entrance Animation Setup
     _entranceController = AnimationController(
@@ -86,9 +97,145 @@ class _AuthScreenState extends State<AuthScreen>
   void dispose() {
     _entranceController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
+    _nikController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  // Buang karakter selain angka dan potong sesuai batas panjang.
+  void _limitDigits(TextEditingController controller, int maxLength) {
+    final text = controller.text;
+    var clean = text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (clean.length > maxLength) {
+      clean = clean.substring(0, maxLength);
+    }
+    if (clean != text) {
+      controller.value = TextEditingValue(
+        text: clean,
+        selection: TextSelection.collapsed(offset: clean.length),
+      );
+    }
+  }
+
+  // Buka galeri untuk memilih foto KTP
+  Future<void> _pickKtp() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _ktpBytes = bytes;
+        _ktpName = picked.name;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      showFillWarningDialog(context,
+          text: 'Foto KTP gagal dipilih,\nsilakan coba lagi.');
+    }
+  }
+
+  // Kotak "Upload KTP" (sesuai desain Figma)
+  Widget _buildKtpUpload() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Upload KTP',
+          style: TextStyle(
+            fontSize: 12,
+            color: Color(0xFF4B5563),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Material(
+          color: AppColors.primaryMaroon,
+          borderRadius: BorderRadius.circular(12),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: _pickKtp,
+            child: _ktpBytes == null
+                ? Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.file_upload_outlined,
+                            color: Colors.white, size: 28),
+                        SizedBox(height: 6),
+                        Text(
+                          'Unggah KTP',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Rasio 16:9, minimal 1280x720 px',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: Image.memory(
+                          _ktpBytes!,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle,
+                                color: Colors.white, size: 16),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                _ktpName ?? 'KTP dipilih',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                            const Text(
+                              'Ganti foto',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ],
+    );
   }
 
   // Daftar -> Konfirmasi Akun -> Buat Profil -> ... (akun baru KOSONG)
@@ -97,16 +244,31 @@ class _AuthScreenState extends State<AuthScreen>
     final session = AppSession.instance;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+    final phone = _phoneController.text.trim();
+    final nik = _nikController.text.trim();
 
     final kosong = email.isEmpty ||
         password.isEmpty ||
-        (_isSignUp && _confirmPasswordController.text.isEmpty);
+        (_isSignUp &&
+            (_confirmPasswordController.text.isEmpty ||
+                phone.isEmpty ||
+                nik.isEmpty ||
+                _ktpBytes == null));
     if (kosong) {
       showLoginFailedDialog(context); // "Gagal Ke Akun!"
       return;
     }
 
     if (_isSignUp) {
+      if (!phone.startsWith('08') || phone.length < 10) {
+        showFillWarningDialog(context,
+            text: 'Nomor HP harus diawali 08\ndan minimal 10 digit.');
+        return;
+      }
+      if (nik.length != 16) {
+        showFillWarningDialog(context, text: 'NIK harus 16 digit.');
+        return;
+      }
       if (password != _confirmPasswordController.text) {
         showFillWarningDialog(context, text: 'Kata sandi tidak sama!');
         return;
@@ -269,6 +431,36 @@ class _AuthScreenState extends State<AuthScreen>
                             hintText: 'nama@gmail.com',
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
+                          ),
+
+                          // No HP, NIK, Upload KTP (hanya saat Daftar)
+                          AnimatedSize(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                            child: _isSignUp
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      const SizedBox(height: 14),
+                                      CustomTextField(
+                                        label: 'No HP',
+                                        hintText: '08123456789',
+                                        controller: _phoneController,
+                                        keyboardType: TextInputType.phone,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      CustomTextField(
+                                        label: 'NIK',
+                                        hintText: '16 digit sesuai KTP',
+                                        controller: _nikController,
+                                        keyboardType: TextInputType.number,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      _buildKtpUpload(),
+                                    ],
+                                  )
+                                : const SizedBox.shrink(),
                           ),
                           const SizedBox(height: 14),
 

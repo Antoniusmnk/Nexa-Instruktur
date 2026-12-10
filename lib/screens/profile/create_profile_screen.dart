@@ -5,6 +5,8 @@ import '../../services/app_session.dart';
 import '../../widgets/app_alert_dialog.dart';
 import '../../widgets/nexa_keyboard.dart';
 import '../../widgets/primary_button.dart';
+import 'pilih_bidang_screen.dart';
+import 'pilih_kategori_screen.dart';
 
 /// "Buat Profil Pengajar". Semua field wajib diisi; jika ada yang kosong
 /// tampil dialog "Harap Isi Keterangan Terlebih Dahulu!" (bukan "Gagal Ke
@@ -22,6 +24,10 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
   final _education = TextEditingController();
   final _experience = TextEditingController();
 
+  // Bidang & Kategori dipilih lewat halaman pilihan (bukan diketik).
+  String _field = '';
+  String _category = '';
+
   @override
   void initState() {
     super.initState();
@@ -33,6 +39,8 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
       _about.text = u.about;
       _education.text = u.education;
       _experience.text = u.experience;
+      _field = u.field;
+      _category = u.category;
     }
   }
 
@@ -47,7 +55,9 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
 
   void _save() {
     final empty = [_name, _about, _education, _experience]
-        .any((c) => c.text.trim().isEmpty);
+            .any((c) => c.text.trim().isEmpty) ||
+        _field.isEmpty ||
+        _category.isEmpty;
     if (empty) {
       showFillWarningDialog(
         context,
@@ -60,9 +70,31 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
       about: _about.text,
       education: _education.text,
       experience: _experience.text,
+      field: _field,
+      category: _category,
     );
     // CATATAN: simpan juga ke backend/Firebase di sini.
     Navigator.of(context).pushReplacementNamed(AppRoutes.profileConfirmed);
+  }
+
+  // Buka halaman Pilih Bidang; hasilnya (SMK/SMA/SMP) masuk ke kolom.
+  Future<void> _pilihBidang() async {
+    FocusScope.of(context).unfocus();
+    final v = await Navigator.of(context).push<String>(MaterialPageRoute(
+      builder: (_) =>
+          PilihBidangScreen(initial: _field.isEmpty ? null : _field),
+    ));
+    if (v != null && mounted) setState(() => _field = v);
+  }
+
+  // Buka halaman Pilih Kategori; hasilnya masuk ke kolom.
+  Future<void> _pilihKategori() async {
+    FocusScope.of(context).unfocus();
+    final v = await Navigator.of(context).push<String>(MaterialPageRoute(
+      builder: (_) =>
+          PilihKategoriScreen(initial: _category.isEmpty ? null : _category),
+    ));
+    if (v != null && mounted) setState(() => _category = v);
   }
 
   @override
@@ -104,6 +136,18 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
                     const SizedBox(height: 14),
                     const _Label('Pengalaman Bekerja'),
                     _Field(controller: _experience),
+                    const SizedBox(height: 14),
+                    const _Label('Bidang'),
+                    _PilihField(
+                        value: _field,
+                        hint: 'Pilih bidang',
+                        onTap: _pilihBidang),
+                    const SizedBox(height: 14),
+                    const _Label('Kategori'),
+                    _PilihField(
+                        value: _category,
+                        hint: 'Pilih kategori',
+                        onTap: _pilihKategori),
                     const SizedBox(height: 32),
                     PrimaryButton(
                         label: 'Simpan dan Lanjutkan', onPressed: _save),
@@ -200,6 +244,48 @@ class _Field extends StatelessWidget {
         enabledBorder: border(AppColors.fieldBorder, 1),
         border: border(AppColors.fieldBorder, 1),
         focusedBorder: border(AppColors.primary, 1.4),
+      ),
+    );
+  }
+}
+
+/// Kolom yang tidak diketik: ditekan -> membuka halaman pilihan.
+class _PilihField extends StatelessWidget {
+  final String value;
+  final String hint;
+  final VoidCallback onTap;
+  const _PilihField(
+      {required this.value, required this.hint, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final kosong = value.isEmpty;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.fieldBorder, width: 1),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                kosong ? hint : value,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 13,
+                  color: kosong ? const Color(0xFF9E9E9E) : Colors.black,
+                ),
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down,
+                size: 20, color: AppColors.primary),
+          ],
+        ),
       ),
     );
   }

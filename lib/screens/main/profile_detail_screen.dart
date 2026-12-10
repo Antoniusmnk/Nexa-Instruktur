@@ -48,6 +48,8 @@ class ProfileDetailScreen extends StatelessWidget {
                       _Info(label: 'Tentang Saya', value: user.about),
                       _Info(label: 'Pendidikan Terakhir', value: user.education),
                       _Info(label: 'Pengalaman Bekerja', value: user.experience),
+                      _Info(label: 'Bidang', value: user.field),
+                      _Info(label: 'Kategori', value: user.category),
                       const SizedBox(height: 14),
                       _EditButton(user: user),
                     ],
