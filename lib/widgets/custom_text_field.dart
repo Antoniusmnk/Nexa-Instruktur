@@ -35,6 +35,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
     final controller = widget.controller;
     final isPassword = widget.isPassword;
     final validator = widget.validator;
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -42,58 +47,59 @@ class _CustomTextFieldState extends State<CustomTextField> {
         Text(
           label,
           style: const TextStyle(
+            fontFamily: 'Poppins',
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF6B7280),
+            color: Color(0xFF1F1F1F),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         // Input Box
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.inputBackground,
-            borderRadius: BorderRadius.circular(8),
+        NexaKeyboardField(
+          controller: controller,
+          obscureText: isPassword && _hidden,
+          // awal tampil huruf kapital seperti Figma; ketuk panah untuk huruf kecil
+          autoShift: !isPassword,
+          validator: validator,
+          style: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF1F1F1F),
           ),
-          child: NexaKeyboardField(
-            controller: controller,
-            obscureText: isPassword && _hidden,
-                  // awal tampil huruf kapital seperti Figma; ketuk panah untuk huruf kecil
-            autoShift: !isPassword,
-            validator: validator,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textDark,
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 13,
             ),
-            decoration: InputDecoration(
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
-              ),
-              hintText: hintText,
-              hintStyle: const TextStyle(
-                fontSize: 14,
-                color: Color(0xFF9CA3AF),
-              ),
-              border: InputBorder.none,
-              // ikon mata: ketuk untuk menampilkan / menyembunyikan sandi
-              suffixIcon: isPassword
-                  ? GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _hidden = !_hidden),
-                      child: Icon(
-                        _hidden
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        size: 20,
-                        color: const Color(0xFF6B7280),
-                      ),
-                    )
-                  : null,
-              suffixIconConstraints:
-                  const BoxConstraints(minWidth: 44, minHeight: 40),
+            hintText: hintText,
+            hintStyle: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 13,
+              color: Color(0xFF888888),
             ),
+            enabledBorder: border(const Color(0xFFE0E0E0), 1),
+            border: border(const Color(0xFFE0E0E0), 1),
+            focusedBorder: border(AppColors.primaryMaroon, 1.4),
+            // ikon mata: ketuk untuk menampilkan / menyembunyikan sandi
+            suffixIcon: isPassword
+                ? GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _hidden = !_hidden),
+                    child: Icon(
+                      _hidden
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 20,
+                      color: const Color(0xFF6B7280),
+                    ),
+                  )
+                : null,
+            suffixIconConstraints:
+                const BoxConstraints(minWidth: 44, minHeight: 40),
           ),
         ),
       ],

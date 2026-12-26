@@ -87,11 +87,13 @@ class AppSession extends ChangeNotifier {
     required String experience,
     String? field,
     String? category,
+    String? avatarPath,
   }) {
     final a = _current;
     if (a == null) return;
     if (field != null) a.field = field;
     if (category != null) a.category = category;
+    if (avatarPath != null && avatarPath.isNotEmpty) a.avatarPath = avatarPath;
     a.name = name.trim();
     a.about = about.trim();
     a.education = education.trim();
@@ -228,6 +230,7 @@ class AppSession extends ChangeNotifier {
     acc.name = (userMap['name'] as String?) ?? acc.name;
     acc.about = (userMap['bio'] as String?) ?? acc.about;
     acc.category = (userMap['expertise'] as String?) ?? acc.category;
+    acc.avatarUrl = (userMap['avatar'] as String?) ?? acc.avatarUrl;
     acc.balance = (userMap['balance'] as num?)?.toInt() ?? acc.balance;
     _current = acc;
     notifyListeners();

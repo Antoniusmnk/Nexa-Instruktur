@@ -88,6 +88,8 @@ class UserAccount {
   String experience;
   String field;
   String category;
+  String? avatarPath;
+  String? avatarUrl;
 
   // --- Data aplikasi ---
   final List<Course> courses;

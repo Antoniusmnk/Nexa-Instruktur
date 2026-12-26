@@ -143,98 +143,121 @@ class _AuthScreenState extends State<AuthScreen>
     }
   }
 
-  // Kotak "Upload KTP" (sesuai desain Figma)
+  // Kotak "Foto KTP" (sesuai desain baru dengan garis putus-putus maroon)
   Widget _buildKtpUpload() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Upload KTP',
+          'Foto KTP',
           style: TextStyle(
-            fontSize: 12,
-            color: Color(0xFF4B5563),
+            fontFamily: 'Poppins',
+            fontSize: 13,
+            color: Color(0xFF1F1F1F),
             fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 6),
-        Material(
-          color: AppColors.primaryMaroon,
-          borderRadius: BorderRadius.circular(12),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: _pickKtp,
-            child: _ktpBytes == null
-                ? Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    child: const Column(
+        const SizedBox(height: 8),
+        CustomPaint(
+          painter: const _DashedRRectPainter(
+            color: AppColors.primaryMaroon,
+            strokeWidth: 1.6,
+            radius: 12,
+          ),
+          child: Material(
+            color: const Color(0xFFFBEFEF),
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _pickKtp,
+              child: _ktpBytes == null
+                  ? Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 26,
+                      ),
+                      child: const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Unggah KTP',
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              color: AppColors.primaryMaroon,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'JPG atau PNG, tulisan harus terbaca',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              color: AppColors.primaryMaroon,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.file_upload_outlined,
-                            color: Colors.white, size: 28),
-                        SizedBox(height: 6),
-                        Text(
-                          'Unggah KTP',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
+                        AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: Image.memory(
+                            _ktpBytes!,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
                           ),
                         ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Rasio 16:9, minimal 1280x720 px',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 10,
+                        Container(
+                          color: AppColors.primaryMaroon,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.check_circle,
+                                  color: Colors.white, size: 16),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  _ktpName ?? 'KTP dipilih',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: 'Poppins',
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                              const Text(
+                                'Ganti foto',
+                                style: TextStyle(
+                                  fontFamily: 'Poppins',
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: Image.memory(
-                          _ktpBytes!,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.check_circle,
-                                color: Colors.white, size: 16),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                _ktpName ?? 'KTP dipilih',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                            const Text(
-                              'Ganti foto',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Dipakai untuk verifikasi identitas instruktur.',
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 11.5,
+            color: Color(0xFF6B7280),
           ),
         ),
       ],
@@ -405,7 +428,7 @@ class _AuthScreenState extends State<AuthScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: const [
                   NexaLogo(
-                    tileSize: 38.0,
+                    tileSize: 42.0,
                     borderWidth: 2.0,
                   ),
                   SizedBox(height: 14),
@@ -413,8 +436,9 @@ class _AuthScreenState extends State<AuthScreen>
                     'Next level starts here.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
+                      fontFamily: 'Poppins',
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.2,
                     ),
@@ -468,28 +492,29 @@ class _AuthScreenState extends State<AuthScreen>
                             duration: const Duration(milliseconds: 300),
                             child: Text(
                               _isSignUp
-                                  ? 'Buat akun untuk jadi instruktur'
+                                  ? 'Buat akun instruktur'
                                   : 'Masuk ke akun Anda',
                               key: ValueKey<bool>(_isSignUp),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontFamily: 'Poppins',
+                                fontSize: 18,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.textDark,
+                                color: Color(0xFF1F1F1F),
                               ),
                             ),
                           ),
                           const SizedBox(height: 20),
 
-                          // G-mail field
+                          // E-mail field
                           CustomTextField(
                             label: 'E-mail',
-                            hintText: 'nama@gmail.com',
+                            hintText: 'nama@email.com',
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
                           ),
 
-                          // No HP, NIK, Upload KTP (hanya saat Daftar)
+                          // No. HP, NIK, Foto KTP (hanya saat Daftar)
                           AnimatedSize(
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
@@ -498,37 +523,38 @@ class _AuthScreenState extends State<AuthScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 16),
                                       CustomTextField(
-                                        label: 'No HP',
-                                        hintText: '08123456789',
+                                        label: 'No. HP',
+                                        hintText: '08xxxxxxxxxx',
                                         controller: _phoneController,
                                         keyboardType: TextInputType.phone,
                                       ),
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 16),
                                       CustomTextField(
                                         label: 'NIK',
                                         hintText: '16 digit sesuai KTP',
                                         controller: _nikController,
                                         keyboardType: TextInputType.number,
                                       ),
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 16),
                                       _buildKtpUpload(),
                                     ],
                                   )
                                 : const SizedBox.shrink(),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 16),
 
-                          // Kata Sandi field
+                          // Password field
                           CustomTextField(
-                            label: 'Kata Sandi',
-                            hintText: '••••••••',
+                            label: 'Password',
+                            hintText:
+                                _isSignUp ? 'Buat password' : 'Masukkan password',
                             controller: _passwordController,
                             isPassword: true,
                           ),
 
-                          // Konfirmasi Kata Sandi (hanya saat Daftar)
+                          // Konfirmasi password (hanya saat Daftar)
                           AnimatedSize(
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeInOut,
@@ -537,10 +563,10 @@ class _AuthScreenState extends State<AuthScreen>
                                     crossAxisAlignment:
                                         CrossAxisAlignment.stretch,
                                     children: [
-                                      const SizedBox(height: 14),
+                                      const SizedBox(height: 16),
                                       CustomTextField(
-                                        label: 'Konfirmasi Kata Sandi',
-                                        hintText: '••••••••',
+                                        label: 'Konfirmasi password',
+                                        hintText: 'Ulangi password',
                                         controller: _confirmPasswordController,
                                         isPassword: true,
                                       ),
@@ -549,51 +575,70 @@ class _AuthScreenState extends State<AuthScreen>
                                 : const SizedBox.shrink(),
                           ),
 
-                          const SizedBox(height: 22),
+                          const SizedBox(height: 24),
 
                           // Primary Action Button ("Daftar" / "Masuk")
-                          ElevatedButton(
-                            onPressed: _submit,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryMaroon,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: const StadiumBorder(),
-                            ),
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 250),
-                              child: Text(
-                                _isSignUp ? 'Daftar' : 'Masuk',
-                                key: ValueKey<bool>(_isSignUp),
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.3,
+                          SizedBox(
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: _submittingAuth ? null : _submit,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryMaroon,
+                                disabledBackgroundColor:
+                                    AppColors.primaryMaroon.withValues(alpha: 0.65),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
+                              child: _submittingAuth
+                                  ? const SizedBox(
+                                      width: 22,
+                                      height: 22,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : AnimatedSwitcher(
+                                      duration: const Duration(milliseconds: 250),
+                                      child: Text(
+                                        _isSignUp ? 'Daftar' : 'Masuk',
+                                        key: ValueKey<bool>(_isSignUp),
+                                        style: const TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.2,
+                                        ),
+                                      ),
+                                    ),
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 18),
 
-                          // "Daftar dengan:" / "Masuk dengan:"
+                          // "atau daftar dengan" / "atau masuk dengan"
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 250),
                             child: Text(
-                              _isSignUp ? 'Daftar dengan:' : 'Masuk dengan:',
+                              _isSignUp
+                                  ? 'atau daftar dengan'
+                                  : 'atau masuk dengan',
                               key: ValueKey<bool>(_isSignUp),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF4B5563),
-                                fontWeight: FontWeight.w500,
+                                fontFamily: 'Poppins',
+                                fontSize: 12.5,
+                                color: Color(0xFF6B7280),
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                           ),
                           const SizedBox(height: 12),
 
-                          // Social Icons
+                          // Social Icons (menggunakan ikon & posisi yang sudah ada)
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -610,7 +655,7 @@ class _AuthScreenState extends State<AuthScreen>
                             ],
                           ),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 22),
 
                           // Toggle Sign Up / Login Footer
                           Row(
@@ -621,8 +666,9 @@ class _AuthScreenState extends State<AuthScreen>
                                     ? 'Sudah punya akun? '
                                     : 'Belum punya akun? ',
                                 style: const TextStyle(
+                                  fontFamily: 'Poppins',
                                   fontSize: 13,
-                                  color: Color(0xFF374151),
+                                  color: Color(0xFF1F1F1F),
                                 ),
                               ),
                               GestureDetector(
@@ -634,9 +680,12 @@ class _AuthScreenState extends State<AuthScreen>
                                 child: Text(
                                   _isSignUp ? 'Masuk' : 'Daftar',
                                   style: const TextStyle(
+                                    fontFamily: 'Poppins',
                                     fontSize: 13,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: AppColors.primaryMaroon,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: AppColors.primaryMaroon,
                                   ),
                                 ),
                               ),
@@ -688,4 +737,48 @@ class _AuthScreenState extends State<AuthScreen>
       ),
     );
   }
+}
+
+class _DashedRRectPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+  final double radius;
+
+  const _DashedRRectPainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.radius,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+    const dashWidth = 5.0;
+    const dashSpace = 4.5;
+
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = (distance + dashWidth).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance += dashWidth + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRRectPainter old) =>
+      old.color != color ||
+      old.strokeWidth != strokeWidth ||
+      old.radius != radius;
 }
