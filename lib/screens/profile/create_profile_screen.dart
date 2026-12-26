@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../routes/app_routes.dart';
 import '../../constants/colors.dart';
 import '../../services/app_session.dart';
+import '../../services/instructor_api_service.dart';
 import '../../widgets/app_alert_dialog.dart';
 import '../../widgets/nexa_keyboard.dart';
 import '../../widgets/primary_button.dart';
@@ -73,7 +74,11 @@ class _CreateProfileScreenState extends State<CreateProfileScreen> {
       field: _field,
       category: _category,
     );
-    // CATATAN: simpan juga ke backend/Firebase di sini.
+    InstructorApiService.updateProfile(
+      name: _name.text.trim(),
+      bio: _about.text.trim(),
+      expertise: '$_field - $_category',
+    );
     Navigator.of(context).pushReplacementNamed(AppRoutes.profileConfirmed);
   }
 

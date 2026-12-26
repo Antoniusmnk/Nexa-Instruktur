@@ -45,11 +45,14 @@ class _MainShellState extends State<MainShell> {
           backgroundColor: AppColors.white,
           body: IndexedStack(
             index: _index,
-            children: const [
-              HomeTab(),
-              CoursesTab(),
-              FinanceTab(),
-              ProfileTab(),
+            children: [
+              HomeTab(
+                onOpenCourses: () => setState(() => _index = 1),
+                onOpenProfile: () => setState(() => _index = 3),
+              ),
+              const CoursesTab(),
+              const FinanceTab(),
+              const ProfileTab(),
             ],
           ),
           bottomNavigationBar: NexaBottomNav(

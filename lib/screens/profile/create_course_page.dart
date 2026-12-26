@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../models/user_account.dart';
 import '../../services/app_session.dart';
+import '../../services/instructor_api_service.dart';
 import 'course_detail_page.dart';
 import '../../widgets/nexa_keyboard.dart';
 import '../../widgets/please_wait_text.dart';
@@ -203,10 +204,16 @@ class _CreateCoursePageState extends State<CreateCoursePage> {
         }
       }
 
-      // Materi berhasil -> simpan kursus ke akun yang sedang login, supaya
-      // otomatis muncul di Beranda ("Kursus Terbaru") dan tab Kursus.
+      // Materi berhasil -> simpan kursus ke akun yang sedang login & upload ke API MySQL
       final session = AppSession.instance;
-      final courseId = Course.newId();
+      final remoteId = await InstructorApiService.createCourse(
+        title: title,
+        description: desc,
+        price: price,
+        thumbnailPath: cover.path,
+        materialPath: mat.path,
+      );
+      final courseId = remoteId?.toString() ?? Course.newId();
       session.addCourse(Course(
         id: courseId,
         title: title,

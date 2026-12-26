@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../constants/colors.dart';
 import '../../data/upload_prefs.dart';
 import '../../services/app_session.dart';
+import '../../services/firebase_auth_service.dart';
 import '../auth_screen.dart';
 import '../profile/info_pages.dart';
 import '../profile/video_quality_dialog.dart';
@@ -39,10 +40,12 @@ class _ProfileTabState extends State<ProfileTab> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 
-  void _logout() {
+  Future<void> _logout() async {
     // Data uji coba (kursus baru, penarikan, rating, video) dihapus saat Log Out.
     TestDataReset.reset();
     AppSession.instance.signOut();
+    await FirebaseAuthService.signOut();
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (_) => const AuthScreen(initialIsSignUp: false),

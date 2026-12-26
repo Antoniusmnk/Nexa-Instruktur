@@ -138,6 +138,7 @@ class _Thumb extends StatelessWidget {
     // 'assets/...' = gambar bawaan aplikasi; selain itu = file sampul yang
     // dipilih pengguna saat upload kursus.
     final isAsset = path.startsWith('assets/');
+    final isNetwork = path.startsWith('http://') || path.startsWith('https://');
     return ClipRRect(
       borderRadius: BorderRadius.circular(2),
       child: isAsset
@@ -148,13 +149,21 @@ class _Thumb extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => _fallback(),
             )
-          : Image.file(
-              File(path),
-              width: 70,
-              height: 70,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _fallback(),
-            ),
+          : isNetwork
+              ? Image.network(
+                  path,
+                  width: 70,
+                  height: 70,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => _fallback(),
+                )
+              : Image.file(
+                  File(path),
+                  width: 70,
+                  height: 70,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => _fallback(),
+                ),
     );
   }
 }

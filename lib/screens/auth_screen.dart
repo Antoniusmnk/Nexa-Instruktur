@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import '../constants/colors.dart';
 import '../routes/app_routes.dart';
+import '../services/api_config.dart';
 import '../services/app_session.dart';
+import '../services/firebase_auth_service.dart';
+import '../services/instructor_api_service.dart';
 import '../widgets/account_chooser_dialog.dart';
 import '../widgets/app_alert_dialog.dart';
 import '../widgets/custom_text_field.dart';
@@ -240,7 +243,10 @@ class _AuthScreenState extends State<AuthScreen>
 
   // Daftar -> Konfirmasi Akun -> Buat Profil -> ... (akun baru KOSONG)
   // Masuk  -> Loading -> Home (isi mengikuti akun yang masuk)
-  void _submit() {
+  bool _submittingAuth = false;
+
+  Future<void> _submit() async {
+    if (_submittingAuth) return;
     final session = AppSession.instance;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -273,19 +279,45 @@ class _AuthScreenState extends State<AuthScreen>
         showFillWarningDialog(context, text: 'Kata sandi tidak sama!');
         return;
       }
-      if (session.isEmailRegistered(email)) {
-        showFillWarningDialog(context,
-            text: 'Akun sudah terdaftar,\nsilakan Masuk.');
+
+      setState(() => _submittingAuth = true);
+      final res = await FirebaseAuthService.registerWithEmail(
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+      setState(() => _submittingAuth = false);
+
+      if (!res.success) {
+        showFillWarningDialog(context, text: res.message);
         return;
       }
-      session.register(email, password); // akun baru: data masih kosong
+
+      session.register(email, password);
+      await InstructorApiService.updateProfile(
+        name: ApiConfig.userName,
+        phone: phone,
+      );
+      if (!mounted) return;
       Navigator.pushNamed(context, AppRoutes.accountConfirmed);
     } else {
-      if (session.signInWithEmail(email, password) == null) {
-        showFillWarningDialog(context,
-            text: 'E-mail atau kata sandi salah,\natau akun belum terdaftar.');
+      setState(() => _submittingAuth = true);
+      final res = await FirebaseAuthService.loginWithEmail(
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+
+      if (!res.success) {
+        setState(() => _submittingAuth = false);
+        showFillWarningDialog(context, text: res.message);
         return;
       }
+
+      await InstructorApiService.syncInstructorSession();
+      if (!mounted) return;
+      setState(() => _submittingAuth = false);
+
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -296,9 +328,33 @@ class _AuthScreenState extends State<AuthScreen>
   }
 
   Future<void> _socialLogin(SocialProvider provider) async {
+    if (_submittingAuth) return;
     final isGoogle = provider == SocialProvider.google;
-    // Akun Google/Facebook contoh = akun Ignatius (lihat AppSession).
-    final label = isGoogle ? AppSession.demoEmail : AppSession.demoFacebookName;
+    if (isGoogle) {
+      setState(() => _submittingAuth = true);
+      final res = await FirebaseAuthService.signInWithGoogle();
+      if (!mounted) return;
+
+      if (!res.success) {
+        setState(() => _submittingAuth = false);
+        showFillWarningDialog(context, text: res.message);
+        return;
+      }
+
+      await InstructorApiService.syncInstructorSession();
+      if (!mounted) return;
+      setState(() => _submittingAuth = false);
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const LoginLoadingScreen(method: LoginMethod.google),
+        ),
+      );
+      return;
+    }
+
+    final label = AppSession.demoFacebookName;
     final ok = await showAccountChooser(
       context,
       provider: provider,
@@ -309,8 +365,8 @@ class _AuthScreenState extends State<AuthScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => LoginLoadingScreen(
-          method: isGoogle ? LoginMethod.google : LoginMethod.facebook,
+        builder: (_) => const LoginLoadingScreen(
+          method: LoginMethod.facebook,
         ),
       ),
     );

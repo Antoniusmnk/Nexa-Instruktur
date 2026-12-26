@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../constants/assets.dart';
 import '../constants/colors.dart';
+import '../routes/app_routes.dart';
+import '../services/api_config.dart';
+import '../services/instructor_api_service.dart';
 import 'auth_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -46,8 +49,15 @@ class _SplashScreenState extends State<SplashScreen>
     _timer = Timer(const Duration(milliseconds: 2500), _navigateToAuth);
   }
 
-  void _navigateToAuth() {
+  Future<void> _navigateToAuth() async {
     if (!mounted) return;
+    if (ApiConfig.token != null && ApiConfig.token!.isNotEmpty) {
+      await InstructorApiService.syncInstructorSession();
+      if (!mounted) return;
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(AppRoutes.home, (route) => false);
+      return;
+    }
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 650),

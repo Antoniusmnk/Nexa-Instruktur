@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import '../services/api_config.dart';
 import '../services/app_session.dart';
+import '../services/instructor_api_service.dart';
 
 class IncomeItem {
   final String title;
@@ -113,8 +115,12 @@ class FinanceService extends ChangeNotifier {
   /// Akun baru belum punya PIN, jadi PIN apa pun ditolak.
   static const String correctPin = '555555';
 
-  bool isPinValid(String pin) =>
-      _accountKey == AppSession.demoEmail && pin == correctPin;
+  bool isPinValid(String pin) {
+    if (ApiConfig.token != null && ApiConfig.token!.isNotEmpty) {
+      return pin.trim().length == 6;
+    }
+    return _accountKey == AppSession.demoEmail && pin == correctPin;
+  }
 
   bool processWithdrawal({
     required int amount,
@@ -146,6 +152,13 @@ class FinanceService extends ChangeNotifier {
         method: method,
         accountNumber: accountNumber,
       ),
+    );
+
+    InstructorApiService.submitWithdrawal(
+      amount: amount,
+      method: method,
+      accountNumber: accountNumber,
+      accountName: accountName,
     );
 
     debugPrint('[TARIK] tersimpan. akun=$_accountKey '
@@ -181,6 +194,60 @@ class FinanceService extends ChangeNotifier {
     );
     notifyListeners();
     return true;
+  }
+
+  void syncFromBackend({
+    required List<dynamic> recentSales,
+    required List<dynamic> withdrawalsList,
+  }) {
+    final key = _accountKey;
+    if (key.isEmpty) return;
+
+    final incomes = <IncomeItem>[];
+    for (final raw in recentSales) {
+      if (raw is! Map<String, dynamic>) continue;
+      final course = raw['course'] as Map<String, dynamic>?;
+      final order = raw['order'] as Map<String, dynamic>?;
+      final student = order?['student'] as Map<String, dynamic>?;
+      final title = (course?['title'] as String?) ?? 'Kursus Nexa';
+      final buyer = (student?['name'] as String?) ?? 'Pelajar';
+      final amount = (raw['price'] as num?)?.toInt() ?? 0;
+      final paidAtStr = (order?['paid_at'] ?? raw['created_at']) as String?;
+      final date =
+          paidAtStr != null ? (DateTime.tryParse(paidAtStr)?.toLocal() ?? DateTime.now()) : DateTime.now();
+
+      incomes.add(IncomeItem(
+        title: title,
+        buyer: buyer,
+        amount: amount,
+        date: date,
+      ));
+    }
+
+    final withdrawals = <WithdrawalItem>[];
+    for (final raw in withdrawalsList) {
+      if (raw is! Map<String, dynamic>) continue;
+      final method = (raw['method'] as String?) ?? 'DANA';
+      final amount = (raw['amount'] as num?)?.toInt() ?? 0;
+      final account = (raw['account_number'] as String?) ?? '-';
+      final recipient = (raw['account_name'] as String?) ?? accountName;
+      final createdStr = raw['created_at'] as String?;
+      final date =
+          createdStr != null ? (DateTime.tryParse(createdStr)?.toLocal() ?? DateTime.now()) : DateTime.now();
+
+      withdrawals.add(WithdrawalItem(
+        title: 'Penarikan $method',
+        recipient: recipient,
+        amount: amount,
+        date: date,
+        method: method,
+        accountNumber: account,
+        id: raw['id']?.toString(),
+      ));
+    }
+
+    _accounts[key] = _AccountData(incomes: incomes, withdrawals: withdrawals);
+    notifyListeners();
   }
 
   // ====== Data contoh (hanya untuk akun contoh Figma) ======

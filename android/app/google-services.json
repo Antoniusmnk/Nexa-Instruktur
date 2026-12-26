@@ -1,49 +1,63 @@
 {
   "project_info": {
-    "project_number": "569666355197",
-    "project_id": "pembelajaran-kelas-online-copy",
-    "storage_bucket": "pembelajaran-kelas-online-copy.firebasestorage.app"
+    "project_number": "25115613459",
+    "project_id": "nexa-course",
+    "storage_bucket": "nexa-course.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:569666355197:android:e8b29bc83c391d9dd7a394",
+        "mobilesdk_app_id": "1:25115613459:android:c4605eb4c75aba2844a2e6",
         "android_client_info": {
-          "package_name": "com.example.pembelajaran_kelas_online"
+          "package_name": "com.example.marketplace_kelas"
         }
       },
       "oauth_client": [
         {
-          "client_id": "569666355197-7pefj1v1qh811a4b1blo34kkf7mrmkfs.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.pembelajaran_kelas_online",
-            "certificate_hash": "bf748c4ac38adfab9281ed231517566d5e0adcb8"
-          }
-        },
-        {
-          "client_id": "569666355197-9nphmhra43906cua38ncc0qqns90p9gd.apps.googleusercontent.com",
+          "client_id": "25115613459-4lst8dn0t4qiu61qko84ihdhnasqqo8a.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBRbh1J-A0UzQARItwOjMDK2MD1v8r7Kvs"
+          "current_key": "AIzaSyASzjOkd9XN8KdSG2LmiLEeNLTGXwehiVU"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "569666355197-9nphmhra43906cua38ncc0qqns90p9gd.apps.googleusercontent.com",
+              "client_id": "25115613459-4lst8dn0t4qiu61qko84ihdhnasqqo8a.apps.googleusercontent.com",
               "client_type": 3
-            },
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:25115613459:android:e788a09a9aed757644a2e6",
+        "android_client_info": {
+          "package_name": "com.example.pembelajaran_kelas_online"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "25115613459-4lst8dn0t4qiu61qko84ihdhnasqqo8a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASzjOkd9XN8KdSG2LmiLEeNLTGXwehiVU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
             {
-              "client_id": "569666355197-liiqkr9g05ibut5ok1vokpsdok5ibho6.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.pembelajaranKelasOnline"
-              }
+              "client_id": "25115613459-4lst8dn0t4qiu61qko84ihdhnasqqo8a.apps.googleusercontent.com",
+              "client_type": 3
             }
           ]
         }

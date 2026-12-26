@@ -2,10 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-// Import Firebase Core dan hasil konfigurasi otomatis
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
-
 import 'constants/colors.dart';
 import 'routes/app_routes.dart';
 import 'screens/main/main_shell.dart';
@@ -16,16 +12,16 @@ import 'screens/profile/pilih_kategori_screen.dart';
 import 'screens/profile/profile_confirmed_screen.dart';
 import 'screens/splash_screen.dart';
 import 'finance/pendapatan_page.dart';
+import 'services/api_config.dart';
+import 'services/firebase_auth_service.dart';
 import 'widgets/nexa_keyboard.dart';
 import 'services/test_data_reset.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inisialisasi Firebase sesuai platform yang berjalan
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // Inisialisasi Firebase Auth, Google Sign-In, FCM, dan sesi API
+  await FirebaseAuthService.initialize();
 
   // Bersihkan sisa data uji coba dari sesi sebelumnya (kursus, rating, video).
   await TestDataReset.clearPersisted();
@@ -46,6 +42,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'NeXa - Marketplace Pembelajaran',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: ApiConfig.messengerKey,
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'Poppins',

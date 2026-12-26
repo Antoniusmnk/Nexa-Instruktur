@@ -218,6 +218,37 @@ class AppSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  void syncFromBackendUser(Map<String, dynamic> userMap) {
+    final email = (userMap['email'] as String?) ?? '';
+    final key = _key(email);
+    final acc = _accounts.putIfAbsent(
+      key,
+      () => UserAccount(email: email, password: ''),
+    );
+    acc.name = (userMap['name'] as String?) ?? acc.name;
+    acc.about = (userMap['bio'] as String?) ?? acc.about;
+    acc.category = (userMap['expertise'] as String?) ?? acc.category;
+    acc.balance = (userMap['balance'] as num?)?.toInt() ?? acc.balance;
+    _current = acc;
+    notifyListeners();
+  }
+
+  void replaceSyncedCourses(List<Course> synced) {
+    final a = _current;
+    if (a == null) return;
+    a.courses
+      ..clear()
+      ..addAll(synced);
+    notifyListeners();
+  }
+
+  void setBalance(int balance) {
+    final a = _current;
+    if (a == null) return;
+    a.balance = balance;
+    notifyListeners();
+  }
+
   // ---------------------------------------------------------------------
   // Data contoh Ignatius (diambil dari desain home, kelas, finance, profil)
   // ---------------------------------------------------------------------
